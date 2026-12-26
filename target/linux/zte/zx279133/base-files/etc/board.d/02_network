@@ -145,7 +145,11 @@ discover_direct_ports() {
 		fi
 	done
 
-	if [ -n "$nppt_name" ] && [ "$nppt_name" != "wan" ] && [ "$nppt_name" != "lan1" ]; then
+	# An "eth0" NPPT conduit without a 2.5G PHY (4xGE-only boards such as
+	# SK-D849L / F7000MV3, kept carrier-down via in-band-status) is an
+	# internal datapath link, not a user LAN port: do not bridge it.
+	if [ -n "$nppt_name" ] && [ "$nppt_name" != "wan" ] && [ "$nppt_name" != "lan1" ] &&
+	   [ "$nppt_name" != "eth0" ]; then
 		ports="$(add_unique_port "$ports" "$nppt_name")"
 	fi
 
